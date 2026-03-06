@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX GEAR — Sports Equipment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --bg2: #161616;
+      --bg3: #1e1e1e;
+      --orange: #ff5a1f;
+      --orange-dim: #c44316;
+      --white: #f5f0eb;
+      --muted: #888;
+      --border: rgba(255,255,255,0.07);
+      --card-hover: rgba(255,90,31,0.06);
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 400;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      width: 14px; height: 14px;
+      background: var(--orange);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+      transform: translate(-50%, -50%);
+    }
+    #cursor.hovered {
+      width: 36px; height: 36px;
+      background: transparent;
+      border: 2px solid var(--orange);
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(14,14,14,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--orange); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--orange);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+      border: none;
+      padding: 11px 24px;
+      cursor: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .nav-cta:hover { background: var(--orange-dim); transform: scale(0.97); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(255,90,31,0.13) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 80% at 10% 80%, rgba(255,90,31,0.06) 0%, transparent 60%);
+    }
+    /* Animated grid lines */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridDrift 20s linear infinite;
+    }
+    @keyframes gridDrift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(60px, 60px); }
+    }
+    .hero-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: var(--orange);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(4.5rem, 12vw, 10rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+      position: relative;
+    }
+    .hero-title .outline {
+      -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+      color: transparent;
+    }
+    .hero-subtitle {
+      max-width: 480px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.65;
+      margin-top: 28px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+    }
+    .hero-actions {
+      display: flex; align-items: center; gap: 28px;
+      margin-top: 44px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+    .btn-primary {
+      background: var(--orange);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      padding: 15px 36px;
+      border: none;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.1);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+    }
+    .btn-primary:hover::after { transform: translateX(0); }
+    .btn-primary:hover { transform: scale(0.97); }
+    .btn-ghost {
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+      transition: color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--white); }
+    .btn-ghost::after {
+      content: '→';
+      transition: transform 0.2s;
+    }
+    .btn-ghost:hover::after { transform: translateX(4px); }
+
+    /* Scrolling marquee */
+    .marquee-wrap {
+      background: var(--orange);
+      padding: 14px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: inline-block;
+      animation: marquee 24s linear infinite;
+    }
+    .marquee-track span {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      color: var(--white);
+      padding: 0 40px;
+      opacity: 0.95;
+    }
+    .marquee-track span.dot { padding: 0; opacity: 0.6; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* STATS BAR */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-item {
+      padding: 48px 40px;
+      border-right: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s, transform 0.6s;
+    }
+    .stat-item.visible { opacity: 1; transform: none; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      color: var(--orange);
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* SECTION */
+    section { padding: 100px 48px; }
+    .section-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: var(--orange);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 500px;
+    }
+
+    /* CATEGORIES */
+    .categories-section { background: var(--bg2); }
+    .filter-row {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin: 44px 0 48px;
+    }
+    .filter-btn {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      padding: 10px 22px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: none;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.2); }
+    .filter-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--white);
+    }
+
+    /* PRODUCT GRID */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2px;
+    }
+    .product-card {
+      background: var(--bg3);
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      border: 1px solid transparent;
+      transition: background 0.3s, border-color 0.3s, transform 0.3s;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    .product-card.visible {
+      opacity: 1; transform: none;
+    }
+    .product-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--orange);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .product-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255,90,31,0.2);
+      transform: translateY(-4px);
+    }
+    .product-card:hover::before { transform: scaleX(1); }
+    .product-icon {
+      font-size: 2.4rem;
+      margin-bottom: 24px;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .product-card:hover .product-icon { transform: scale(1.15) rotate(-5deg); }
+    .product-cat {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: var(--orange);
+      margin-bottom: 10px;
+    }
+    .product-name {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .product-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .product-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .product-price {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+    .product-price span {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 300;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+    .add-btn {
+      width: 40px; height: 40px;
+      background: var(--orange);
+      border: none;
+      color: var(--white);
+      font-size: 1.3rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: none;
+      transition: background 0.2s, transform 0.15s;
+      flex-shrink: 0;
+    }
+    .add-btn:hover { background: var(--orange-dim); transform: scale(0.9); }
+    .product-badge {
+      position: absolute; top: 20px; right: 20px;
+      background: var(--orange);
+      color: var(--white);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 4px 10px;
+    }
+
+    /* FEATURE SECTION */
+    .feature-section {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: var(--bg);
+      padding: 0;
+    }
+    .feature-content {
+      padding: 100px 64px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .feature-visual {
+      background: var(--bg2);
+      position: relative;
+      overflow: hidden;
+      min-height: 520px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .feature-visual-inner {
+      text-align: center;
+      z-index: 2;
+    }
+    .feature-big-icon { font-size: 8rem; display: block; }
+    .feature-visual-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at center, rgba(255,90,31,0.15) 0%, transparent 65%);
+    }
+    .feature-visual-ring {
+      position: absolute;
+      border: 1px solid rgba(255,90,31,0.15);
+      border-radius: 50%;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .ring1 { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .ring2 { width: 460px; height: 460px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1s; }
+    .ring3 { width: 620px; height: 620px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 2s; }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: translate(-50%,-50%) scale(1); }
+      50% { opacity: 0.15; transform: translate(-50%,-50%) scale(1.04); }
+    }
+    .feature-list {
+      list-style: none;
+      margin-top: 44px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .feature-list li {
+      display: flex; align-items: flex-start; gap: 16px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .feature-list li::before {
+      content: '✦';
+      color: var(--orange);
+      font-size: 0.7rem;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .feature-list strong { color: var(--white); font-weight: 500; display: block; font-size: 0.9rem; }
+
+    /* BRANDS */
+    .brands-section {
+      background: var(--bg2);
+      padding: 60px 48px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .brands-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+    .brands-row {
+      display: flex; justify-content: center; align-items: center;
+      gap: 56px; flex-wrap: wrap;
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.18);
+      transition: color 0.3s;
+      cursor: none;
+    }
+    .brand-name:hover { color: rgba(255,255,255,0.7); }
+
+    /* TESTIMONIAL */
+    .testimonial-section { background: var(--bg); text-align: center; }
+    .testimonial-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 60px;
+    }
+    .testimonial-card {
+      background: var(--bg2);
+      padding: 40px 36px;
+      text-align: left;
+      border: 1px solid var(--border);
+      transition: border-color 0.3s;
+    }
+    .testimonial-card:hover { border-color: rgba(255,90,31,0.3); }
+    .stars { color: var(--orange); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: 20px; }
+    .testimonial-text {
+      font-size: 0.93rem;
+      line-height: 1.7;
+      color: rgba(245,240,235,0.75);
+      margin-bottom: 28px;
+      font-style: italic;
+    }
+    .reviewer-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+    }
+    .reviewer-sport {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--orange);
+      margin-top: 4px;
+    }
+
+    /* NEWSLETTER */
+    .newsletter-section {
+      background: var(--orange);
+      padding: 80px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .newsletter-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      max-width: 480px;
+    }
+    .newsletter-form {
+      display: flex; gap: 0;
+      flex-shrink: 0;
+    }
+    .newsletter-input {
+      background: rgba(0,0,0,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-right: none;
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      padding: 14px 24px;
+      width: 280px;
+      outline: none;
+    }
+    .newsletter-input::placeholder { color: rgba(255,255,255,0.55); }
+    .newsletter-input:focus { background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.6); }
+    .newsletter-submit {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      border: none;
+      padding: 14px 28px;
+      cursor: none;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .newsletter-submit:hover { background: #1a1a1a; }
+
+    /* FOOTER */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 64px 48px 36px;
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 56px;
+    }
+    .footer-brand-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-top: 16px;
+      max-width: 280px;
+    }
+    .footer-col h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a {
+      font-size: 0.83rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-col ul a:hover { color: var(--white); }
+    .footer-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Notification toast */
+    .toast {
+      position: fixed; bottom: 32px; right: 32px;
+      background: var(--orange);
+      color: var(--white);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 14px 24px;
+      z-index: 9000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cart counter */
+    .cart-count {
+      background: var(--orange);
+      color: var(--white);
+      font-size: 0.62rem;
+      font-weight: 700;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      section { padding: 70px 24px; }
+      .hero { padding: 0 24px 60px; }
+      .feature-section { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .testimonial-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .newsletter-section { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">APEX<span>.</span>GEAR</a>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#features">Why Us</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Cart <span class="cart-count" id="cartCount">0</span></button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <p class="hero-tag">New Season Collection 2026</p>
+  <h1 class="hero-title">
+    BUILT<br>
+    FOR THE<br>
+    <span class="outline">RELENTLESS</span>
+  </h1>
+  <p class="hero-subtitle">Professional-grade sports equipment engineered for athletes who refuse to compromise. Every gram. Every edge. Every rep.</p>
+  <div class="hero-actions">
+    <a href="#products" class="btn-primary">Shop Now</a>
+    <a href="#features" class="btn-ghost">Our Craft</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>FREE SHIPPING OVER $150</span><span class="dot">·</span>
+    <span>PRO-GRADE MATERIALS</span><span class="dot">·</span>
+    <span>60-DAY RETURNS</span><span class="dot">·</span>
+    <span>TRUSTED BY 50,000+ ATHLETES</span><span class="dot">·</span>
+    <span>FREE SHIPPING OVER $150</span><span class="dot">·</span>
+    <span>PRO-GRADE MATERIALS</span><span class="dot">·</span>
+    <span>60-DAY RETURNS</span><span class="dot">·</span>
+    <span>TRUSTED BY 50,000+ ATHLETES</span><span class="dot">·</span>
+    <span>FREE SHIPPING OVER $150</span><span class="dot">·</span>
+    <span>PRO-GRADE MATERIALS</span><span class="dot">·</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item">
+    <div class="stat-num">50K+</div>
+    <div class="stat-label">Athletes Worldwide</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">12</div>
+    <div class="stat-label">Sports Categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">Average Rating</div>
+  </div>
+  <div class="stat-item" style="border-right:none;">
+    <div class="stat-num">14yr</div>
+    <div class="stat-label">In the Game</div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="categories-section" id="products">
+  <p class="section-eyebrow">Our Collection</p>
+  <h2 class="section-title">ELITE EQUIPMENT</h2>
+  <p class="section-sub">Precision-built gear for every discipline — from the track to the mat, the court to the trail.</p>
+
+  <div class="filter-row">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="running">Running</button>
+    <button class="filter-btn" data-filter="strength">Strength</button>
+    <button class="filter-btn" data-filter="court">Court</button>
+    <button class="filter-btn" data-filter="outdoor">Outdoor</button>
+    <button class="filter-btn" data-filter="water">Water</button>
+  </div>
+
+  <div class="product-grid" id="productGrid">
+    <!-- Cards injected by JS -->
+  </div>
+</section>
+
+<!-- FEATURE SECTION -->
+<div class="feature-section" id="features">
+  <div class="feature-content">
+    <p class="section-eyebrow">Why Apex Gear</p>
+    <h2 class="section-title">THE DIFFERENCE<br>IS IN THE<br><span style="color:var(--orange)">DETAILS</span></h2>
+    <ul class="feature-list">
+      <li>
+        <div>
+          <strong>Military-Grade Materials</strong>
+          Carbon fiber composites and aerospace-grade alloys give you equipment that outlasts the competition.
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Biomechanical Engineering</strong>
+          Every curve and weight distribution is tested with motion capture labs and athlete feedback loops.
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Performance Guarantee</strong>
+          Not satisfied with your performance gains? We'll replace or refund — no questions asked within 60 days.
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Athlete Partnership Program</strong>
+          Over 300 professional athletes help us design, test, and refine every single product we make.
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="feature-visual">
+    <div class="feature-visual-bg"></div>
+    <div class="feature-visual-ring ring1"></div>
+    <div class="feature-visual-ring ring2"></div>
+    <div class="feature-visual-ring ring3"></div>
+    <div class="feature-visual-inner">
+      <span class="feature-big-icon">⚡</span>
+      <p style="font-family:var(--font-display);font-size:1.5rem;letter-spacing:0.1em;color:var(--orange);margin-top:12px;">PEAK PERFORMANCE</p>
+    </div>
+  </div>
+</div>
+
+<!-- BRANDS -->
+<div class="brands-section">
+  <p class="brands-label">Trusted by elite teams & academies</p>
+  <div class="brands-row">
+    <div class="brand-name">VELOCITY</div>
+    <div class="brand-name">IRONCLAD</div>
+    <div class="brand-name">TITANFORM</div>
+    <div class="brand-name">PRIMAL</div>
+    <div class="brand-name">NEXFORCE</div>
+    <div class="brand-name">CRESTLINE</div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonial-section" id="reviews">
+  <p class="section-eyebrow">Athlete Reviews</p>
+  <h2 class="section-title" style="text-align:center;">REAL RESULTS.<br>REAL ATHLETES.</h2>
+  <div class="testimonial-grid">
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"The carbon-fiber running blades completely changed my training. Shaved 18 seconds off my 5K within two weeks. Nothing else comes close."</p>
+      <div class="reviewer-name">Marcus T.</div>
+      <div class="reviewer-sport">Track & Field</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"I've tried every Olympic barbell on the market. Apex's are the only ones with the exact right whip and knurling for serious powerlifting. Bar none."</p>
+      <div class="reviewer-name">Priya N.</div>
+      <div class="reviewer-sport">Powerlifting</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"My team coaches now require Apex court shoes. The ankle support and lateral grip on hardwood floors is genuinely unmatched. We're believers."</p>
+      <div class="reviewer-name">DeShawn R.</div>
+      <div class="reviewer-sport">Basketball</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-section" id="contact">
+  <h2 class="newsletter-title">STAY AHEAD OF THE PACK.</h2>
+  <div class="newsletter-form">
+    <input class="newsletter-input" type="email" placeholder="Your email address" id="newsletterEmail" />
+    <button class="newsletter-submit" onclick="handleNewsletter()">Subscribe</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <a href="#" class="nav-logo" style="text-decoration:none;">APEX<span style="color:var(--orange)">.</span>GEAR</a>
+      <p class="footer-brand-desc">Premium sports equipment engineered for athletes who demand more from every session, every set, every second.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Running</a></li>
+        <li><a href="#">Strength</a></li>
+        <li><a href="#">Court Sports</a></li>
+        <li><a href="#">Outdoor</a></li>
+        <li><a href="#">New Arrivals</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Athlete Partners</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Sustainability</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Apex Gear Inc. All rights reserved.</span>
+    <span>Privacy · Terms · Accessibility</span>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Cursor ──────────────────────────────────────────────
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .product-card, .filter-btn, .brand-name').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+  });
+
+  // ── Products Data ───────────────────────────────────────
+  const products = [
+    { id:1, icon:'🏃', name:'Apex Sprint X3', cat:'running', desc:'Ultra-light carbon-plate racing shoe with responsive foam stack.', price:'$189', badge:'New' },
+    { id:2, icon:'🏋️', name:'Titan Olympic Bar', cat:'strength', desc:'20kg Olympic barbell with precision bearings and aggressive knurling.', price:'$349', badge:'Best Seller' },
+    { id:3, icon:'🏀', name:'Court Pro Low', cat:'court', desc:'Lateral stability court shoe with advanced grip outsole technology.', price:'$145', badge:null },
+    { id:4, icon:'⛰️', name:'TrailBlazer Pack', cat:'outdoor', desc:'12L hydration vest with integrated 2L bladder and quick-access pockets.', price:'$129', badge:'New' },
+    { id:5, icon:'🏊', name:'Hydrodynamic Suit', cat:'water', desc:'Chlorine-resistant, low-drag competitive swimwear for open water & pool.', price:'$220', badge:null },
+    { id:6, icon:'🥊', name:'Impact Gloves Elite', cat:'strength', desc:'Full-grip padded gloves for heavy bags and sparring sessions.', price:'$89', badge:null },
+    { id:7, icon:'🎾', name:'Carbon Frame Pro', cat:'court', desc:'Mid-weight graphite racket with open string pattern for explosive spin.', price:'$265', badge:'Popular' },
+    { id:8, icon:'🚴', name:'AeroRide Helmet', cat:'outdoor', desc:'MIPS-certified road cycling helmet with integrated LED rear light.', price:'$179', badge:null },
+    { id:9, icon:'💧', name:'Open Water Fins', cat:'water', desc:'Long-blade freediving fins crafted from bi-composite fiberglass.', price:'$310', badge:null },
+    { id:10, icon:'🏃', name:'Tempo Trail Shoe', cat:'running', desc:'Rugged mid-top trail runner with rock plate and foam cushioning.', price:'$159', badge:null },
+    { id:11, icon:'🏋️', name:'Adjustable Dumbbell Set', cat:'strength', desc:'Quick-select 5–50lb dumbbells with cast iron core, ideal for home gyms.', price:'$399', badge:'Sale' },
+    { id:12, icon:'🏐', name:'Match Volleyball Pro', cat:'court', desc:'Official-size 18-panel indoor volleyball with micro-fibre cover.', price:'$72', badge:null },
+  ];
+
+  let cartCount = 0;
+  let currentFilter = 'all';
+
+  function renderProducts(filter = 'all') {
+    const grid = document.getElementById('productGrid');
+    const filtered = filter === 'all' ? products : products.filter(p => p.cat === filter);
+    grid.innerHTML = filtered.map((p, i) => `
+      <div class="product-card" data-id="${p.id}" style="transition-delay:${i * 0.05}s">
+        ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+        <span class="product-icon">${p.icon}</span>
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">${p.price}<span>USD</span></div>
+          <button class="add-btn" onclick="addToCart('${p.name}')">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Re-observe for animations
+    grid.querySelectorAll('.product-card').forEach(card => observer.observe(card));
+  }
+
+  function addToCart(name) {
+    cartCount++;
+    document.getElementById('cartCount').textContent = cartCount;
+    showToast(`${name} added to cart ✓`);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  // ── Filter buttons ──────────────────────────────────────
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderProducts(currentFilter);
+    });
+  });
+
+  // ── Intersection Observer ───────────────────────────────
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.stat-item').forEach(el => observer.observe(el));
+
+  // ── Newsletter ──────────────────────────────────────────
+  function handleNewsletter() {
+    const email = document.getElementById('newsletterEmail').value;
+    if (!email.includes('@')) { showToast('Please enter a valid email'); return; }
+    document.getElementById('newsletterEmail').value = '';
+    showToast('Welcome to the team! ✓');
+  }
+
+  // ── Init ────────────────────────────────────────────────
+  renderProducts();
+</script>
+</body>
+</html>
